@@ -1,0 +1,170 @@
+/* ===========================================================================
+   tokens.css — custom properties only. No selectors other than :root / [dir].
+   Nothing in this file styles anything; components read from here exclusively.
+   =========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* --- Palette: "Basalt & Foolscap" ------------------------------------- */
+  --c-basalt:        #12161A;  /* hero, header, footer, dark bands           */
+  --c-foolscap:      #EDEAE3;  /* content sections — warm document paper     */
+  --c-oxblood:       #6E1F2A;  /* accent: CTAs, rule marks, active states    */
+  --c-slate:         #4A5560;  /* secondary text on light, borders           */
+  --c-ink:           #0B0E11;  /* body text on light                         */
+  --c-bone:          #FBFAF7;  /* cards on foolscap                          */
+
+  /* Derived steps. Kept explicit so no component invents its own shade.     */
+  --c-basalt-raised: #1A2027;  /* cards on basalt                            */
+  --c-basalt-sunken: #0C0F12;  /* header when solid, footer base             */
+  --c-oxblood-hover: #8A2833;
+  --c-oxblood-press: #55161F;
+  /* Secondary text on light surfaces. Was #6C7683, which measured 4.42:1 on
+     foolscap and only 3.35:1 on the tinted alert banner — the comment claiming
+     4.6:1 was wrong. This value clears 4.5:1 on all six light surfaces the
+     system produces, the worst being 4.63:1. */
+  --c-slate-quiet:   #56606D;
+
+  /* On dark. --c-slate is NOT legible on basalt; use these instead.         */
+  --c-on-dark:       #E9E6DF;  /* 14.9:1 on basalt                           */
+  --c-on-dark-quiet: #A9B1B9;  /*  7.6:1 on basalt                           */
+  --c-accent-invert: #D79BA3;  /* oxblood's role on dark — 7.1:1 on basalt   */
+
+  /* Hairlines */
+  --c-line:          #C9C4B9;  /* on foolscap                                */
+  --c-line-strong:   #A9A398;
+  --c-line-dark:     #2A3138;  /* on basalt                                  */
+
+  /* Status */
+  --c-error:         #8C1D18;
+  --c-success:       #1F5A3D;
+  --c-focus:         var(--c-oxblood);
+
+  /* --- Type families ---------------------------------------------------- */
+  /* Drop Spectral / Instrument Sans / IBM Plex woff2 subsets into
+     assets/fonts/ and add the @font-face block in base.css. Until then the
+     stacks degrade to the closest system faces rather than 404ing. */
+  --f-display: "Spectral", "Iowan Old Style", "Palatino Linotype", Palatino,
+               Georgia, "Times New Roman", serif;
+  --f-body:    "Instrument Sans", "Inter", system-ui, -apple-system,
+               "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --f-mono:    "IBM Plex Mono", ui-monospace, SFMono-Regular, "Cascadia Mono",
+               Consolas, "Liberation Mono", monospace;
+
+  /* --- Type scale (fluid, 320 → 1440) ----------------------------------- */
+  --t-xs:   0.75rem;                              /* 12 — docket labels      */
+  --t-sm:   0.8125rem;                            /* 13 — meta               */
+  --t-base: 1rem;                                 /* 16 — floor, per WCAG    */
+  --t-md:   clamp(1.0625rem, 0.99rem + 0.31vw, 1.1875rem);
+  --t-lg:   clamp(1.25rem,   1.16rem + 0.44vw, 1.5rem);
+  --t-xl:   clamp(1.5rem,    1.33rem + 0.83vw, 2rem);
+  --t-2xl:  clamp(1.875rem,  1.6rem + 1.39vw,  2.75rem);
+  --t-3xl:  clamp(2.25rem,   1.79rem + 2.29vw, 3.5rem);
+  --t-4xl:  clamp(2.75rem,   1.86rem + 4.44vw, 5rem);   /* hero only         */
+
+  --lh-tight: 1.1;
+  --lh-snug:  1.28;
+  --lh-body:  1.62;
+  --lh-loose: 1.75;
+
+  --ls-tight: -0.02em;
+  --ls-flat:   0em;
+  --ls-wide:   0.12em;   /* eyebrows, docket labels — Latin only             */
+
+  --w-light: 300;
+  --w-book:  400;
+  --w-med:   500;
+  --w-semi:  600;
+
+  /* Measure */
+  --measure:       68ch;
+  --measure-tight: 46ch;
+
+  /* --- Space (4px base, named by step not by use) ----------------------- */
+  --s-0:  0;
+  --s-1:  0.25rem;
+  --s-2:  0.5rem;
+  --s-3:  0.75rem;
+  --s-4:  1rem;
+  --s-5:  1.5rem;
+  --s-6:  2rem;
+  --s-7:  2.5rem;
+  --s-8:  3rem;
+  --s-9:  4rem;
+  --s-10: 5rem;
+  --s-11: 6rem;
+  --s-12: 8rem;
+
+  /* Band rhythm — every section's vertical padding comes from here. */
+  --band-y:       clamp(3.5rem, 2.2rem + 5.2vw, 7rem);
+  --band-y-tight: clamp(2.5rem, 1.9rem + 2.4vw, 4rem);
+
+  /* --- Layout ----------------------------------------------------------- */
+  --container:      82.5rem;   /* 1320 */
+  --container-text: 46rem;
+  --gutter:         clamp(1.25rem, 0.9rem + 1.8vw, 2.5rem);
+  --grid-gap:       clamp(1.25rem, 1rem + 1.1vw, 2rem);
+
+  --header-h:       4.5rem;
+  --header-h-lg:    5.5rem;
+  --bottombar-h:    3.75rem;    /* mobile only */
+
+  /* --- Radii, borders, shadow ------------------------------------------ */
+  --r-none: 0;
+  --r-sm:   2px;
+  --r-md:   3px;      /* the house radius — documents are not rounded       */
+  --r-lg:   6px;
+  --r-pill: 999px;
+
+  /* Every card-like surface reads this one value: content cards, the aside
+     panel, choice cards, the gate, takeaways, gallery frames, portraits, map
+     plates and the search dialog. Change it here to restyle all of them at
+     once — no component sets its own card radius. */
+  --r-card: var(--r-md);
+
+  --bw:      1px;
+  --bw-rule: 2px;     /* the margin rule                                    */
+
+  --sh-sm: 0 1px 2px rgb(11 14 17 / 0.06), 0 1px 1px rgb(11 14 17 / 0.04);
+  --sh-md: 0 2px 4px rgb(11 14 17 / 0.05), 0 8px 20px -6px rgb(11 14 17 / 0.12);
+  --sh-lg: 0 4px 8px rgb(11 14 17 / 0.06), 0 24px 48px -12px rgb(11 14 17 / 0.22);
+  --sh-focus: 0 0 0 2px var(--c-bone), 0 0 0 4px var(--c-oxblood);
+
+  /* --- Motion -----------------------------------------------------------
+     --d-hover is the ceiling for a micro-interaction. The brief caps hover
+     lifts, underline draws and press states at 200ms; anything slower reads
+     as lag rather than as feedback, because the pointer has already moved on. */
+  --d-instant: 90ms;
+  --d-fast:    150ms;
+  --d-hover:   180ms;   /* card lift, underline draw, icon nudge, image scale */
+  --d-base:    240ms;   /* state changes: panels, menus, dialogs              */
+  --d-slow:    560ms;   /* entrances: reveal, hero sequence                   */
+  --d-rule:    900ms;   /* margin rule draw                                  */
+  --e-out:     cubic-bezier(0.16, 0.84, 0.34, 1);
+  --e-in-out:  cubic-bezier(0.6, 0, 0.3, 1);
+  --e-exit:    cubic-bezier(0.4, 0, 1, 1);
+  --stagger:   70ms;    /* multiplied by --i in grids                        */
+
+  /* --- Stacking --------------------------------------------------------- */
+  --z-base:      0;
+  --z-rule:      1;
+  --z-sticky:    50;
+  --z-header:    100;
+  --z-megamenu:  110;
+  --z-bottombar: 120;
+  --z-overlay:   200;
+  --z-modal:     210;
+  --z-toast:     300;
+  --z-skiplink:  400;
+
+  /* --- Section tones ---------------------------------------------------- */
+  /* band({tone}) sets these three; every child reads them, so a card never
+     needs to know which band it is sitting in. */
+  --tone-bg:     var(--c-foolscap);
+  --tone-fg:     var(--c-ink);
+  --tone-quiet:  var(--c-slate-quiet);
+  --tone-line:   var(--c-line);
+  --tone-accent: var(--c-oxblood);
+  --tone-card:   var(--c-bone);
+}
+

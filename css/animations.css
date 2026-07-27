@@ -1,0 +1,175 @@
+/* ===========================================================================
+   animations.css — one reveal class, one hero sequence, one counter.
+   Only opacity and transform are animated. Nothing loops.
+   =========================================================================== */
+
+/* The stagger index is CAPPED. A sixteen-card practices grid would otherwise
+   delay its last card by 15 × 70ms — over a second after the first, which
+   reads as the page still loading rather than as a considered entrance. Six
+   steps is enough to feel sequential; beyond that they arrive together. */
+/* An ANIMATION, not a transition — and this matters for more than style.
+   `transition` is a shorthand: a .reveal rule declaring one replaces whatever
+   the component declared, so .card.reveal lost its 180ms hover lift and its
+   box-shadow transition entirely, and inherited the reveal's 560ms duration
+   AND its stagger delay. Every card on the site had a sluggish, delayed hover.
+   An animation leaves `transition` free for the component to own.
+
+   No will-change: it was promoting every .reveal to its own compositor layer —
+   66 of them on the homepage — and holding those layers for the life of the
+   page. Opacity and transform composite without the hint.
+
+   The stagger index is CAPPED: a sixteen-card grid would otherwise delay its
+   last card by 15 × 70ms, over a second after the first, which reads as the
+   page still loading rather than as a considered entrance. */
+.reveal {
+  --i-capped: min(var(--i, 0), 6);
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+  animation: reveal-in var(--d-slow) var(--e-out)
+             calc(var(--i-capped) * var(--stagger)) backwards;
+}
+
+@keyframes reveal-in {
+  from { opacity: 0; transform: translateY(18px); }
+}
+
+/* --- Hero load sequence -------------------------------------------------
+   One orchestrated run, ~900ms, then it stops. Block-axis only, so the
+   direction is identical in Arabic without a mirrored rule.
+
+   Gated on [data-seq-run], which home.js sets synchronously before the first
+   paint and removes once the sequence has finished. The hero is therefore
+   VISIBLE by default: if the animation never runs — stylesheet still in
+   flight, JS disabled, an engine that skips the compositor — the headline is
+   readable rather than stranded at opacity 0.                              */
+
+.hero[data-seq-run] [data-seq] {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: seq-in var(--d-slow) var(--e-out) forwards;
+  animation-delay: calc(var(--seq, 0) * 110ms + 120ms);
+}
+
+.hero[data-seq-run] .hero__media {
+  opacity: 0;
+  animation: mask-in 1100ms var(--e-out) forwards;
+}
+
+@keyframes seq-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes mask-in {
+  from { opacity: 0; transform: scale(1.04); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* --- Counter ------------------------------------------------------------- */
+
+/* Value is written by requestAnimationFrame in animate.js; the element only
+   needs to hold its box so the band doesn't reflow as digits land. */
+.stat__value[data-count] { min-inline-size: 4ch; }
+
+/* --- Underline draw ------------------------------------------------------ */
+
+/* Drawn with a scaled pseudo-element rather than an animated background-size.
+   Same visual result, but the animated property is a transform, which stays on
+   the compositor instead of repainting the element on every frame. */
+.u-underline {
+  position: relative;
+  text-decoration: none;
+}
+
+.u-underline::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -0.1em;
+  block-size: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--d-hover) var(--e-out);
+}
+
+.u-underline:hover::after,
+.u-underline:focus-visible::after { transform: scaleX(1); }
+
+/* --- Overlay / drawer entrances ----------------------------------------- */
+
+/* Dialog panels animate FROM hidden to their resting visible state, rather
+   than sitting at opacity:0 and waiting for a class to transition them in. If
+   the animation never runs — a skipped frame, a throttled tab — the panel is
+   simply there, which is the only acceptable failure mode for something that
+   traps focus and locks page scrolling. */
+.overlay.is-in .modal,
+.overlay.is-in .lightbox {
+  animation: dialog-in var(--d-base) var(--e-out);
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.99); }
+  to   { opacity: 1; transform: none; }
+}
+
+.drawer.is-open .nav--drawer .nav__link {
+  animation: seq-in var(--d-base) var(--e-out) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+/* --- Reduced motion: everything resolves to its end state ---------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal.is-in { opacity: 1; transform: none; animation: none; }
+
+  .hero[data-seq-run] [data-seq], .hero[data-seq-run] .hero__media {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
+  .rule-timeline::before { transform: scaleY(1); transition: none; }
+  .rule-step__num { opacity: 1; transition: none; }
+
+  .overlay.is-in .modal,
+  .overlay.is-in .lightbox { animation: none; }
+
+  .drawer.is-open .nav--drawer .nav__link { animation: none; }
+
+  /* Micro-interactions: colour and border still change, because those carry
+     state rather than motion. Only the movement is removed. */
+  .card--link:hover { transform: none; }
+  .link-arrow:hover .icon { transform: none; }
+  .btn:active { transform: none; }
+
+  /* The underline appears at once rather than drawing. */
+  .u-underline::after { transition: none; }
+  .u-underline:hover::after { transform: scaleX(1); }
+
+  /* Added in build steps 4–9 and previously uncovered. */
+  .nav__link::after { transition: none; }
+  .card__media img,
+  .gallery__btn .plate,
+  .gallery__btn img { transition: none; }
+  .gallery__btn:hover .plate,
+  .gallery__btn:hover img { transform: none; }
+  .gallery__overlay { opacity: 1; transition: none; }
+
+  .to-top { transition: none; }
+  .checker__wrap { transition: none; }
+  .megamenu { transition: none; transform: none; }
+  .megamenu.is-open { transform: none; }
+  .site-header { transition: none; }
+  .scroll-progress { transition: none; }
+  .accordion__panel { transition: none; }
+  .accordion__sign::before,
+  .accordion__sign::after { transition: none; }
+  .choice, .chip, .pill--link, .alert-banner { transition: none; }
+  .nav__link .icon { transition: none; }
+}

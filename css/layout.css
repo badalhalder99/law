@@ -1,0 +1,483 @@
+/* ===========================================================================
+   layout.css — container, band rhythm, grid, and the shell scaffolding
+   (skip link, header, footer, mobile bar, scroll progress, back-to-top).
+   =========================================================================== */
+
+/* --- Container ------------------------------------------------------------ */
+
+.container {
+  inline-size: 100%;
+  max-inline-size: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.container--text { max-inline-size: calc(var(--container-text) + var(--gutter) * 2); }
+.container--wide { max-inline-size: 96rem; }
+
+/* --- Band: the only vertical rhythm owner -------------------------------- */
+
+.band {
+  position: relative;
+  padding-block: var(--band-y);
+  background: var(--tone-bg);
+  color: var(--tone-fg);
+}
+
+.band--tight { padding-block: var(--band-y-tight); }
+.band--flush-start { padding-block-start: 0; }
+.band--flush-end   { padding-block-end: 0; }
+
+.band--foolscap {
+  --tone-bg:     var(--c-foolscap);
+  --tone-fg:     var(--c-ink);
+  --tone-quiet:  var(--c-slate-quiet);
+  --tone-line:   var(--c-line);
+  --tone-accent: var(--c-oxblood);
+  --tone-card:   var(--c-bone);
+}
+
+.band--bone {
+  --tone-bg:     var(--c-bone);
+  --tone-fg:     var(--c-ink);
+  --tone-quiet:  var(--c-slate-quiet);
+  --tone-line:   var(--c-line);
+  --tone-accent: var(--c-oxblood);
+  --tone-card:   var(--c-foolscap);
+}
+
+.band--basalt {
+  --tone-bg:     var(--c-basalt);
+  --tone-fg:     var(--c-on-dark);
+  --tone-quiet:  var(--c-on-dark-quiet);
+  --tone-line:   var(--c-line-dark);
+  --tone-accent: var(--c-accent-invert);
+  --tone-card:   var(--c-basalt-raised);
+}
+
+/* Consecutive same-tone bands read as one section: drop the seam. */
+.band--foolscap + .band--foolscap,
+.band--basalt + .band--basalt { padding-block-start: 0; }
+
+.band__head {
+  display: grid;
+  gap: var(--s-3);
+  margin-block-end: var(--s-7);
+  max-inline-size: var(--measure);
+}
+
+.band__head--wide { max-inline-size: none; }
+
+.band__head--split {
+  max-inline-size: none;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 56.25em) {
+  .band__head--split {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: var(--grid-gap);
+    align-items: end;
+  }
+  .band__head--split .band__lead { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+.band__title { font-size: var(--t-2xl); }
+.band__lead  { font-size: var(--t-md); line-height: var(--lh-loose); color: var(--tone-quiet); }
+/* .band__body  { margin-block-start: var(--s-6); } */
+.band__foot  { margin-block-start: var(--s-7); }
+
+/* Hairline seam between bands of the same family. */
+.band--ruled { border-block-start: var(--bw) solid var(--tone-line); }
+
+/* --- Grid ---------------------------------------------------------------- */
+
+.grid {
+  display: grid;
+  gap: var(--grid-gap);
+  grid-template-columns: repeat(var(--cols-sm, 1), minmax(0, 1fr));
+}
+
+@media (min-width: 40em) {
+  .grid { grid-template-columns: repeat(var(--cols-md, var(--cols-sm, 2)), minmax(0, 1fr)); }
+}
+
+@media (min-width: 62em) {
+  .grid { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+}
+
+.grid--tight { gap: var(--s-4); }
+.grid--flow  { grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
+
+/* Editorial two-column: sticky aside + body. Used by every detail view. */
+.split { display: grid; gap: var(--grid-gap); }
+
+@media (min-width: 62em) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 19rem);
+    column-gap: var(--s-9);
+  }
+  .split--aside-start { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); }
+  .split__aside {
+    position: sticky;
+    inset-block-start: calc(var(--header-h-lg) + var(--s-5));
+    align-self: start;
+  }
+}
+
+.stack   { display: flex; flex-direction: column; gap: var(--s-4); }
+.cluster { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
+.cluster--between { justify-content: space-between; }
+
+/* --- Credibility strip --------------------------------------------------- */
+
+.strip { border-block: var(--bw) solid var(--c-line-dark); }
+
+/* --- Spotlight ----------------------------------------------------------- */
+
+.spotlight { display: grid; gap: var(--grid-gap); align-items: start; }
+
+@media (min-width: 48em) {
+  .spotlight {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    column-gap: var(--s-8);
+  }
+}
+
+@media (min-width: 62em) {
+  .spotlight { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); }
+}
+
+.spotlight__media {
+  max-inline-size: 19rem;
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+
+.spotlight__name { font-size: var(--t-xl); }
+
+.spotlight__role {
+  font-family: var(--f-mono);
+  font-size: var(--t-sm);
+  color: var(--tone-accent);
+  margin-block-start: var(--s-2);
+}
+
+/* The one place a pull quote earns the margin rule's weight. */
+.spotlight__quote {
+  margin: var(--s-5) 0;
+  padding-inline-start: var(--s-5);
+  border-inline-start: var(--bw-rule) solid var(--tone-accent);
+  font-family: var(--f-display);
+  font-size: var(--t-lg);
+  line-height: var(--lh-snug);
+}
+
+/* --- Closing CTA --------------------------------------------------------- */
+
+.closing { display: grid; gap: var(--s-8); align-items: start; }
+
+@media (min-width: 62em) {
+  .closing {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: var(--s-9);
+  }
+}
+
+.closing__body { display: grid; gap: var(--s-3); align-content: start; }
+.closing__aside { display: grid; gap: var(--s-4); }
+
+/* --- Skip link ----------------------------------------------------------- */
+
+.skip-link {
+  position: fixed;
+  inset-block-start: var(--s-2);
+  inset-inline-start: var(--s-2);
+  z-index: var(--z-skiplink);
+  padding: var(--s-3) var(--s-4);
+  background: var(--c-oxblood);
+  color: var(--c-bone);
+  font-size: var(--t-sm);
+  font-weight: var(--w-med);
+  text-decoration: none;
+  border-radius: var(--r-md);
+}
+
+/* --- App region ---------------------------------------------------------- */
+
+#app { display: block; min-block-size: 60vh; }
+
+/* Before the first view renders, reserve the whole viewport. The shell paints
+   immediately, so with a shorter reservation the footer landed ON SCREEN and
+   was then pushed down by the incoming view — a single shift, but a large one:
+   measured CLS 0.40. Reserving the viewport keeps the footer below the fold
+   until there is content, so the move happens off-screen and shifts nothing
+   the visitor is looking at. */
+#app:empty { min-block-size: 100vh; min-block-size: 100svh; }
+
+#app:focus-visible { outline: none; }
+
+/* --- Header -------------------------------------------------------------- */
+
+.site-header {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--z-header);
+  block-size: var(--header-h);
+  color: var(--c-on-dark);
+  background: transparent;
+  border-block-end: var(--bw) solid transparent;
+  /* Colour only. block-size was in here, which animated a layout property on
+     every scroll past the threshold — and pointlessly, because the header's
+     height changes at a media query, not on scroll. */
+  transition: background-color var(--d-base) var(--e-out),
+              border-color var(--d-base) var(--e-out);
+}
+
+@media (min-width: 62em) {
+  .site-header { block-size: var(--header-h-lg); }
+}
+
+/* is-solid is set by JS once the hero has scrolled past. */
+.site-header.is-solid {
+  background: color-mix(in srgb, var(--c-basalt-sunken) 94%, transparent);
+  border-block-end-color: var(--c-line-dark);
+  backdrop-filter: saturate(140%) blur(10px);
+}
+
+.site-header.is-open {
+  background: var(--c-basalt-sunken);
+  border-block-end-color: var(--c-line-dark);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  block-size: 100%;
+  min-inline-size: 0;
+}
+
+/* Flex items default to min-content width; without this the brand refuses to
+   shrink and the header overflows the viewport instead of compressing. */
+.header__brand {
+  margin-inline-end: auto;
+  min-inline-size: 0;
+}
+
+/* At 320px the icon row leaves the brand ~100px. The bottom bar already
+   carries Call, so the header's phone button stands down on the narrowest
+   screens rather than squeezing the wordmark into a vertical stack.
+   Scoped to .header__actions to outrank .btn's own display in components.css. */
+.header__actions .header__phone { display: none; }
+
+@media (min-width: 26em) {
+  .header__actions .header__phone { display: inline-flex; }
+}
+
+.header__nav { display: none; }
+
+@media (min-width: 62em) {
+  .header__nav { display: block; }
+  .header__burger { display: none; }
+}
+
+.header__actions { display: flex; align-items: center; gap: var(--s-2); }
+
+.header__cta { display: none; }
+
+@media (min-width: 48em) {
+  .header__cta { display: inline-flex; }
+}
+
+/* Views start below the fixed header unless they opt into a full-bleed hero. */
+.view { padding-block-start: var(--header-h); }
+
+@media (min-width: 62em) {
+  .view { padding-block-start: var(--header-h-lg); }
+}
+
+.view--hero { padding-block-start: 0; }
+
+/* --- Mobile drawer ------------------------------------------------------- */
+
+.drawer {
+  position: fixed;
+  inset-block: var(--header-h) 0;
+  inset-inline: 0;
+  z-index: var(--z-megamenu);
+  display: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-5) 0 calc(var(--bottombar-h) + var(--s-8));
+  background: var(--c-basalt-sunken);
+  color: var(--c-on-dark);
+}
+
+.drawer.is-open { display: block; }
+
+@media (min-width: 62em) { .drawer, .drawer.is-open { display: none; } }
+
+/* --- Footer -------------------------------------------------------------- */
+
+.site-footer {
+  background: var(--c-basalt-sunken);
+  color: var(--c-on-dark);
+  --tone-bg:     var(--c-basalt-sunken);
+  --tone-fg:     var(--c-on-dark);
+  --tone-quiet:  var(--c-on-dark-quiet);
+  --tone-line:   var(--c-line-dark);
+  --tone-accent: var(--c-accent-invert);
+  padding-block: var(--s-10) var(--s-5);
+  padding-block-end: calc(var(--s-5) + var(--bottombar-h));
+}
+
+@media (min-width: 62em) {
+  .site-footer { padding-block-end: var(--s-5); }
+}
+
+.footer__grid {
+  display: grid;
+  gap: var(--s-7) var(--grid-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 40em) {
+  .footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 62em) {
+  .footer__grid { grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr)); }
+}
+
+.footer__col-title {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  color: var(--c-on-dark-quiet);
+  margin-block-end: var(--s-4);
+}
+
+.footer__list { display: grid; gap: var(--s-3); font-size: var(--t-sm); }
+
+.footer__legal {
+  margin-block-start: var(--s-9);
+  padding-block-start: var(--s-5);
+  border-block-start: var(--bw) solid var(--c-line-dark);
+  display: grid;
+  gap: var(--s-4);
+}
+
+.footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-5);
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: var(--t-sm);
+  color: var(--c-on-dark-quiet);
+}
+
+/* --- Mobile sticky bottom bar -------------------------------------------- */
+
+.bottom-bar {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: var(--z-bottombar);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  block-size: var(--bottombar-h);
+  background: var(--c-basalt-sunken);
+  color: var(--c-on-dark);
+  border-block-start: var(--bw) solid var(--c-line-dark);
+  padding-block-end: env(safe-area-inset-bottom, 0);
+}
+
+@media (min-width: 62em) { .bottom-bar { display: none; } }
+
+.bottom-bar__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: var(--t-xs);
+  text-decoration: none;
+}
+
+.bottom-bar__item + .bottom-bar__item { border-inline-start: var(--bw) solid var(--c-line-dark); }
+
+.bottom-bar__item .icon { inline-size: 1.15rem; block-size: 1.15rem; }
+
+/* --- Scroll progress + back to top --------------------------------------- */
+
+.scroll-progress {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: calc(var(--z-header) + 1);
+  block-size: 2px;
+  inline-size: 100%;
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left center;
+  background: var(--c-oxblood);
+  pointer-events: none;
+}
+
+.to-top {
+  position: fixed;
+  inset-block-end: calc(var(--bottombar-h) + var(--s-4));
+  inset-inline-end: var(--s-4);
+  z-index: var(--z-sticky);
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: var(--r-pill);
+  background: var(--c-basalt);
+  color: var(--c-on-dark);
+  box-shadow: var(--sh-md);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity var(--d-base) var(--e-out),
+              transform var(--d-base) var(--e-out),
+              visibility var(--d-base) linear;
+}
+
+.to-top.is-visible { opacity: 1; visibility: visible; transform: none; }
+
+@media (min-width: 62em) {
+  .to-top { inset-block-end: var(--s-5); inset-inline-end: var(--s-5); }
+}
+
+/* --- Cookie notice ------------------------------------------------------- */
+
+.cookie-notice {
+  position: fixed;
+  inset-block-end: calc(var(--bottombar-h) + var(--s-3));
+  inset-inline: var(--s-3);
+  z-index: var(--z-toast);
+  max-inline-size: 34rem;
+  padding: var(--s-5);
+  background: var(--c-bone);
+  color: var(--c-ink);
+  border: var(--bw) solid var(--c-line);
+  border-radius: var(--r-card);
+  box-shadow: var(--sh-lg);
+  display: grid;
+  gap: var(--s-4);
+}
+
+@media (min-width: 62em) {
+  .cookie-notice {
+    inset-block-end: var(--s-5);
+    inset-inline-start: var(--s-5);
+    inset-inline-end: auto;
+  }
+}
+
+.cookie-notice[hidden] { display: none; }
